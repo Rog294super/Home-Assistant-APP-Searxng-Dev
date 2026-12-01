@@ -61,14 +61,14 @@ jobs:
         uses: home-assistant/builder/actions/prepare-multi-arch-matrix@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
         with:
           architectures: '["amd64", "aarch64"]'
-          image-name: searxng
+          image-name: searxng-dev
           registry-prefix: ghcr.io/rog294super
 
       - name: Decide whether to build and publish
         id: check
         shell: bash
         env:
-          IMAGE_REF: ghcr.io/rog294super/searxng:${{ steps.version.outputs.version }}
+          IMAGE_REF: ghcr.io/rog294super/searxng-dev:${{ steps.version.outputs.version }}
           BEFORE_SHA: ${{ github.event.before }}
           EVENT_NAME: ${{ github.event_name }}
           GITHUB_SHA: ${{ github.sha }}
@@ -158,7 +158,7 @@ jobs:
         with:
           architectures: '["amd64", "aarch64"]'
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
-          image-name: searxng
+          image-name: searxng-dev
           image-tags: |
             ${{ needs.plan.outputs.version }}
           registry-prefix: ghcr.io/rog294super

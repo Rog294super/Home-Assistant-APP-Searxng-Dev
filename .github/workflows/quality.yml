@@ -40,7 +40,7 @@ jobs:
         if: github.event_name == 'pull_request'
         shell: bash
         env:
-          IMAGE_REF: ghcr.io/rog294super/searxng:${{ steps.app-version.outputs.version }}
+          IMAGE_REF: ghcr.io/rog294super/searxng-dev:${{ steps.app-version.outputs.version }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
