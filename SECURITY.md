@@ -40,7 +40,7 @@ You will be kept informed throughout the process and credited in the release not
 
 The following are not considered security vulnerabilities in this project:
 
-- Vulnerabilities in upstream or transitive dependencies. These are handled continuously by Renovate and addressed through regular dependency updates.
+- Vulnerabilities in upstream or transitive dependencies. These are handled continuously by Dependabot and addressed through regular dependency updates.
 - Issues in Searxng itself; please report those directly to the [Searxng](https://github.com/searxng/searxng/security) project.
 - Issues in Home Assistant, its Supervisor, or the operating system the app runs on; please report those to the [Home Assistant](https://github.com/home-assistant/core/security/policy) project.
 - Issues only reproducible on app versions older than the latest release.
