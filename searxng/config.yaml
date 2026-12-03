@@ -1,5 +1,6 @@
 name: "SearXNG-Dev"
-version: "1.4.1"
+version: "1.4.2"
+image: ghcr.io/rog294super/searxng-dev
 slug: "searxng"
 description: "Privacy-respecting metasearch engine, reachable at your own LAN hostname instead of through HA ingress"
 url: "https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev"
@@ -31,7 +32,7 @@ breaking_versions:
 options:
   base_url: ""
   instance_name: "SearXNG"
-  contact_url: "https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev/issues"
+  contact_url: "https://github.com/Rog294super/Home-Assistant-APP-Searxng/issues"
 
   autocomplete: disabled
   safesearch: 0
