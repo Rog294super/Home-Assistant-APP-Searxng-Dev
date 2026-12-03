@@ -105,7 +105,10 @@ class TestMonitor(unittest.TestCase):
 
         self.assertIn("chown searxng:searxng \"$SETTINGS_FILE\"", run_script)
         self.assertIn("pwd.getpwnam(\"searxng\")", run_script)
-        self.assertIn("run_monitor_as_searxng", run_script)
+        self.assertIn("run_monitor_as_monitor", run_script)
+        self.assertIn("MONITOR_UID=65534", run_script)
+        self.assertIn("MONITOR_GID=65534", run_script)
+        self.assertIn("MONITOR_UID:$MONITOR_GID", run_script)
         self.assertIn("write_monitor_options", run_script)
         self.assertIn('chmod 600 "$MONITOR_OPTIONS_FILE"', run_script)
         self.assertIn("supervise_monitor()", run_script)
