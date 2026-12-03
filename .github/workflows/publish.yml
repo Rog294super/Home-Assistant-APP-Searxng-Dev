@@ -18,18 +18,23 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   quality:
     uses: ./.github/workflows/quality.yml
     permissions:
       contents: read
+      packages: read
 
   plan:
     name: Plan publish
     needs: quality
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
       version: ${{ steps.version.outputs.version }}
@@ -55,6 +60,14 @@ jobs:
         run: |
           version=$(jq -r . <<< "$VERSION_JSON")
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR for image tag check
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
       - name: Prepare build matrix
         id: matrix
