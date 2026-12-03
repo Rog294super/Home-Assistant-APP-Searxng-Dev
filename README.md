@@ -14,7 +14,7 @@ This app is designed to provide a lightweight, easy-to-maintain integration for 
 
 ## Features
 
-* Uses the official SearXNG Docker image.
+* Based on the official SearXNG Docker image and published as a Home Assistant app image.
 * Runs directly on the Home Assistant host network.
 * Automatically generates and persists a secure `secret_key`.
 * Keeps configuration as close as possible to the upstream defaults.
@@ -45,7 +45,7 @@ https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev
 2. Add this repository as a custom repository.
 3. Install **SearXNG**.
 4. Configure the app.
-5. For entities also install a MQTT broker like MQTT Mosquitto broker and configure.
+5. To enable statistics entities, install and configure an MQTT broker such as Mosquitto.
 6. Start the app.
 
 ## Configuration
@@ -56,11 +56,14 @@ Common configuration options include:
 
 * Base URL
 * Instance name
-* Search engine configuration
-* **Enable Metrics Endpoint** — Enable the authenticated metrics endpoint used by the statistics monitor (default: enabled)
-* **Enable Stats Entities** — Enable automatic registration of SearXNG statistics as Home Assistant entities (default: enabled)
+* Contact URL
+* Autocomplete and SafeSearch
+* Per-category search-engine disable lists
+* Optional JSON, CSV, and RSS search formats
+* Optional rate limiter and trusted proxy IPs
+* **Enable Metrics Endpoint**, **Enable Stats Entities**, and **Enable MQTT Discovery** for Home Assistant statistics entities (enabled by default; an MQTT broker is required)
 
-For detailed information about entity registration and usage examples, see the [DOCS.md](searxng/DOCS.md#available-entities) file.
+For access, configuration, troubleshooting, and entity usage details, see the [SearXNG app documentation](searxng/DOCS.md). The entity examples are in [Using Entities in Home Assistant](searxng/DOCS.md#using-entities-in-home-assistant).
 
 ## Project Goals
 
