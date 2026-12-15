@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   lint:
@@ -36,11 +37,20 @@ jobs:
           version=$(jq -r . <<< "$VERSION_JSON")
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Log in to GHCR for image tag check
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
       - name: Check PR bump requirement for existing image tag
         if: github.event_name == 'pull_request'
         shell: bash
         env:
-          IMAGE_REF: ghcr.io/rog294super/searxng:${{ steps.app-version.outputs.version }}
+          IMAGE_REF: ghcr.io/rog294super/searxng-dev:${{ steps.app-version.outputs.version }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |

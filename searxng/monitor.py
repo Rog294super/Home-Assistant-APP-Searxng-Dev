@@ -9,6 +9,7 @@ import logging
 import os
 import signal
 import sys
+import stat
 import tempfile
 from threading import Event, RLock
 import time
@@ -27,7 +28,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("searxng-monitor")
 
-
+# Normalize a user-facing MQTT topic prefix before it is used in discovery payloads.
 def normalize_mqtt_topic_prefix(value: Any, default: str) -> str:
     """Use a safe MQTT prefix or fall back when legacy options are invalid."""
     prefix = str(value or "").strip("/")
@@ -37,6 +38,7 @@ def normalize_mqtt_topic_prefix(value: Any, default: str) -> str:
     return prefix
 
 
+# Convert an instance name into a short, bounded, ASCII-only MQTT client identifier.
 def make_mqtt_client_id(instance_name: str) -> str:
     """Create a bounded ASCII client ID from the user-facing instance name."""
     slug = re.sub(r"[^a-z0-9]+", "-", instance_name.lower()).strip("-")
@@ -44,6 +46,7 @@ def make_mqtt_client_id(instance_name: str) -> str:
     return f"searxng-{slug}"
 
 
+# Copy only non-secret monitor settings to a small file readable by the monitor UID.
 def write_monitor_options(options_file: str, destination: str) -> None:
     """Write only the non-secret app options needed by the unprivileged monitor."""
     monitor_keys = (
@@ -73,11 +76,53 @@ def write_monitor_options(options_file: str, destination: str) -> None:
             pass
 
 
+# Atomically copy a regular legacy engine-cache file to the monitor-owned state path.
+def migrate_monitor_state(source: str, destination: str, uid: int, gid: int) -> bool:
+    """Safely migrate a regular legacy cache without following symlinks."""
+    try:
+        source_stat = os.lstat(source)
+        if not stat.S_ISREG(source_stat.st_mode):
+            return False
+        source_fd = os.open(source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        destination_dir = os.path.dirname(destination) or "."
+        temporary_fd, temporary_path = tempfile.mkstemp(
+            dir=destination_dir,
+            prefix=".engine-state.",
+        )
+        try:
+            os.fchown(temporary_fd, uid, gid)
+            os.fchmod(temporary_fd, 0o600)
+            with os.fdopen(source_fd, "rb", closefd=True) as source_file:
+                source_fd = -1
+                with os.fdopen(temporary_fd, "wb", closefd=True) as destination_file:
+                    temporary_fd = -1
+                    while True:
+                        chunk = source_file.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        destination_file.write(chunk)
+            os.replace(temporary_path, destination)
+            os.unlink(source)
+            return True
+        finally:
+            if source_fd >= 0:
+                os.close(source_fd)
+            if temporary_fd >= 0:
+                os.close(temporary_fd)
+            try:
+                os.unlink(temporary_path)
+            except FileNotFoundError:
+                pass
+    except (OSError, ValueError):
+        return False
+
+
 class SearXNGMonitor:
     """Monitor SearXNG stats and expose them through MQTT Discovery."""
 
     update_interval = 60
 
+    # Read configuration, load secrets and state, and connect MQTT once at startup.
     def __init__(self, options_file: str):
         """Load app settings and initialize metrics polling and optional MQTT."""
         self.options_file = options_file
@@ -116,6 +161,7 @@ class SearXNGMonitor:
                 self.mqtt_enabled = False
         logger.info(f"Update interval: {self.update_interval}s")
 
+    # Load the monitor-specific JSON options from disk.
     def _load_options(self) -> Dict[str, Any]:
         """Load options from JSON file"""
         try:
@@ -125,6 +171,7 @@ class SearXNGMonitor:
             logger.error(f"Failed to load options: {e}")
             return {}
 
+    # Read the metrics endpoint password from persistent app storage.
     def _get_metrics_password(self) -> str:
         """Read the metrics password shared with the SearXNG server."""
         try:
@@ -133,6 +180,7 @@ class SearXNGMonitor:
         except OSError:
             return ""
 
+    # Ask Supervisor for MQTT connection details and retry briefly during startup.
     def _get_mqtt_service_config(self) -> Optional[Dict[str, Any]]:
         """Fetch MQTT connection details from Supervisor without exporting them."""
         token = os.environ.get("SUPERVISOR_TOKEN", "")
@@ -172,6 +220,7 @@ class SearXNGMonitor:
                     time.sleep(5)
         return None
 
+    # Fetch and return authenticated SearXNG metrics, or None on failure.
     def _get_stats(self) -> Optional[Dict[str, Any]]:
         """Fetch engine metrics from SearXNG's authenticated metrics endpoint."""
         if not getattr(self, "metrics_enabled", True):
@@ -198,6 +247,7 @@ class SearXNGMonitor:
             logger.warning(f"SearXNG metrics endpoint unreachable: {e.reason}")
             return None
 
+    # Convert SearXNG OpenMetrics text into aggregate and per-engine values.
     def _parse_metrics(self, text: str) -> Dict[str, Any]:
         """Convert SearXNG OpenMetrics output into the monitor's stats shape."""
         engines: Dict[str, Dict[str, Any]] = {}
@@ -232,6 +282,7 @@ class SearXNGMonitor:
             "engines": engines,
         }
 
+    # Restore the set of engine discovery topics from persistent cache state.
     def _load_published_engines(self) -> Set[str]:
         """Remember engine discovery topics so removed engines can be cleared."""
         state_path = getattr(
@@ -249,6 +300,7 @@ class SearXNGMonitor:
             # A missing or damaged cache is safe; the next publish refreshes it.
             return set()
 
+    # Persist the engine topic set with a temporary file and atomic replacement.
     def _save_published_engines(self) -> None:
         """Atomically save engine IDs so interrupted writes do not corrupt state."""
         state_path = getattr(
@@ -267,9 +319,11 @@ class SearXNGMonitor:
         except OSError as error:
             logger.warning(f"Could not persist MQTT engine state: {error}")
 
+    # Return the MQTT availability topic used by entities and the Last Will.
     def _availability_topic(self) -> str:
         return f"{self.mqtt_base_topic}/status"
 
+    # Configure Paho and start an asynchronous MQTT connection.
     def _connect_mqtt(self, service: Dict[str, Any]) -> None:
         """Start Paho's network loop; it reconnects after broker outages."""
         host = str(service.get("host", "")).strip()
@@ -301,6 +355,7 @@ class SearXNGMonitor:
         except Exception as error:
             logger.error(f"MQTT broker connection failed ({host}): {error}")
 
+    # Mark MQTT online and republish the last known statistics after a connection.
     def _on_mqtt_connect(self, client: Any, userdata: Any, flags: Any, reason_code: Any, properties: Any = None) -> None:
         """Mark MQTT available and republish cached stats after reconnecting."""
         if reason_code != 0:
@@ -314,11 +369,13 @@ class SearXNGMonitor:
                 self._process_stats(self._last_stats)
         logger.info("Connected to MQTT broker")
 
+    # Mark MQTT unavailable when Paho loses or rejects the broker connection.
     def _on_mqtt_disconnect(self, client: Any, userdata: Any, disconnect_flags: Any = None, reason_code: Any = None, properties: Any = None) -> None:
         """Mark MQTT unavailable until Paho reconnects to the broker."""
         self.mqtt_connected = False
         logger.warning("Disconnected from MQTT broker; waiting for reconnect")
 
+    # Publish one retained or transient MQTT message while the broker is connected.
     def _publish_mqtt(self, topic: str, payload: Any, retain: bool = False, qos: int = 0) -> bool:
         """Publish only while connected and report whether the broker accepted it."""
         if not self.mqtt_enabled or not self.mqtt_client or not self.mqtt_connected:
@@ -330,6 +387,7 @@ class SearXNGMonitor:
             logger.warning(f"MQTT publish failed for {topic}: {error}")
             return False
 
+    # Publish the offline state and shut down the MQTT network loop cleanly.
     def stop(self) -> None:
         """Publish retained offline status and stop the MQTT network loop."""
         self.stop_event.set()
@@ -347,6 +405,7 @@ class SearXNGMonitor:
         except Exception as error:
             logger.warning(f"Error while stopping MQTT monitor: {error}")
 
+    # Create one Home Assistant discovery entity and publish its current state.
     def _publish_discovery(self, key: str, name: str, state: Any, attributes: Dict[str, Any], unit: Optional[str] = None, state_class: Optional[str] = None, device_class: Optional[str] = None, enabled_by_default: bool = True) -> bool:
         """Publish retained Home Assistant discovery, state, and attribute messages."""
         state_topic = f"{self.mqtt_base_topic}/sensor/{key}/state"
@@ -382,6 +441,7 @@ class SearXNGMonitor:
         published = self._publish_mqtt(f"{self.mqtt_base_topic}/sensor/{key}/attributes", attributes, retain=True) or published
         return configured and published
 
+    # Publish aggregate and per-engine sensors, and remove stale engine topics.
     def _process_stats(self, stats: Dict[str, Any]) -> bool:
         """Publish aggregate and per-engine stats, then clear removed engine topics."""
         self._last_stats = stats
@@ -428,6 +488,7 @@ class SearXNGMonitor:
         logger.info(f"Published {success_count} MQTT sensors")
         return success_count > 0
 
+    # Poll SearXNG metrics repeatedly until the stop event is set.
     def run(self) -> None:
         """Poll metrics until stopped, tolerating temporary endpoint failures."""
         if not self.enabled:

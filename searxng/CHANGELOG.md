@@ -2,6 +2,18 @@
 
 All notable changes to this Home Assistant SearXNG App are documented here.
 
+## 1.4.2
+
+### Fixed
+- Run the MQTT entity monitor under UID/GID 65534, separate from the SearXNG
+  web process.
+- Migrate the legacy MQTT engine cache without following symlinks and without
+  later `chown` or `chmod` operations inside the monitor-owned state directory.
+
+### Changed
+- Update searxng/searxng image from 2026-11-23 to 2026-12-12 @[Rog294super](https://github.com/Rog294super)
+- Update valkey/valkey from 9.2.0 to 9.2.2 @[Dependabot](https://github.com/apps/dependabot) ([#7](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/13))
+
 ## 1.4.1
 
 ### Fixed

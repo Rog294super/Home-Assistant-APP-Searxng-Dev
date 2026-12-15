@@ -6,4 +6,4 @@
 4. After the first-ever publish, make the GHCR package public and link it to the repository in GitHub package settings.
 5. Once a version is published, any change to an image-affecting file, including Dependabot base-image bumps, requires a new `version`.
 
-This repo intentionally treats the unpublished 1.4.0 version as a development version until the owner is ready to publish the first GHCR-backed release.
+This repo intentionally treats the unpublished x.x.x version as a development version until the owner is ready to publish the first GHCR-backed release.

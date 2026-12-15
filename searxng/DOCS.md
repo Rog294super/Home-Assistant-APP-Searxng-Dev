@@ -26,9 +26,9 @@ This app does not create hostnames for you. It runs on the host network, but you
 
 SearXNG has no built-in user authentication in this app. Anyone who can reach its web port can use the search interface and API. Do not forward this port from the internet. For remote access, put it behind a reverse proxy that enforces authentication and TLS.
 
-### Using AdGuard Home or equivalant as DNS
+### Using AdGuard Home or equivalent as DNS
 
-If you already run AdGuard Home or equivalant, the easiest option is to add DNS rewrites:
+If you already run AdGuard Home or an equivalent DNS service, the easiest option is to add DNS rewrites:
 
 1. Open **AdGuard Home**.
 2. Go to **Filters → DNS rewrites**.
@@ -37,8 +37,8 @@ If you already run AdGuard Home or equivalant, the easiest option is to add DNS 
 
 You can then browse to:
 
-- `http://searxng.lan:<PORT>/`
-- `http://searxng.local:<PORT>/`
+- `http://searxng.lan:18080/`
+- `http://searxng.local:18080/`
 
 or use the built-in **Open Web UI** option from the app page.
 
