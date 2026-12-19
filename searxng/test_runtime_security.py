@@ -108,9 +108,14 @@ class TestRuntimeSecurity(unittest.TestCase):
     def test_startup_creates_private_monitor_state_directory(self):
         run_script = Path(__file__).with_name("run.sh").read_text(encoding="utf-8")
 
+        self.assertIn("set -eu", run_script)
         self.assertIn('MONITOR_STATE_DIR="/data/searxng-monitor"', run_script)
         self.assertIn('chown "$MONITOR_UID:$MONITOR_GID" "$MONITOR_STATE_DIR"', run_script)
         self.assertIn('chmod 700 "$MONITOR_STATE_DIR"', run_script)
+        self.assertIn('MONITOR_OPTIONS_FILE="/run/searxng-monitor/options.json"', run_script)
+        self.assertIn('env -i', run_script)
+        self.assertIn('-I -S -c', run_script)
+        self.assertNotIn('chown -R "$SEARXNG_UID:$SEARXNG_GID" "$VALKEY_DATA_DIR"', run_script)
         self.assertIn("Ignoring symlinked legacy MQTT engine state", run_script)
         self.assertIn("migrate_monitor_state", run_script)
         self.assertNotIn('mv /data/searxng_mqtt_engines.json "$MONITOR_STATE_FILE"', run_script)

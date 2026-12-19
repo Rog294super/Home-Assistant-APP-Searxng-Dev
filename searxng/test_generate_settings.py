@@ -128,7 +128,7 @@ class TestGenerateSettings(unittest.TestCase):
         self.assertEqual(contents.count("\nsearch:"), 1)
         self.assertEqual(settings["search"]["formats"], ["html"])
         self.assertEqual(settings["search"]["autocomplete"], "google")
-        self.assertEqual(limiter["botdetection"]["trusted_proxies"], [])
+        self.assertNotIn("botdetection", limiter)
 
     def test_per_category_engines_are_deduplicated(self):
         settings = generate_settings(
@@ -157,7 +157,7 @@ class TestGenerateSettings(unittest.TestCase):
             options_path.write_text(
                 json.dumps({
                     "enable_rate_limiter": True,
-                    "limiter_trusted_proxies": "192.168.1.5, 10.0.0.7/24, 192.168.1.5",
+                    "limiter_trusted_proxies": "192.168.1.5, 10.0.0.0/24, 192.168.1.5",
                 }),
                 encoding="utf-8",
             )
@@ -195,6 +195,18 @@ class TestGenerateSettings(unittest.TestCase):
             )
 
             with self.assertRaisesRegex(ValueError, "prefix length 0"):
+                write_settings(str(options_path), str(settings_path), "secret", "metrics")
+
+    def test_host_bits_in_trusted_proxy_network_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            options_path = Path(directory) / "options.json"
+            settings_path = Path(directory) / "settings.yml"
+            options_path.write_text(
+                json.dumps({"limiter_trusted_proxies": "172.30.33.4/24"}),
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "strict CIDR notation"):
                 write_settings(str(options_path), str(settings_path), "secret", "metrics")
 
     def test_rate_limiter_uses_internal_valkey_only_when_enabled(self):
