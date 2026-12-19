@@ -1,5 +1,9 @@
 name: Publish app image
 
+concurrency:
+  group: publish-searxng-dev
+  cancel-in-progress: false
+
 on:
   push:
     branches:
@@ -32,6 +36,7 @@ jobs:
     needs: quality
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: read
@@ -130,6 +135,7 @@ jobs:
     needs: [quality, plan]
     if: needs.plan.outputs.build == 'true'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -161,6 +167,7 @@ jobs:
     needs: [quality, plan, build]
     if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
