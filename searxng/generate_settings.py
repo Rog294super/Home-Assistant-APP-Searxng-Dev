@@ -24,6 +24,20 @@ DISABLED_ENGINE_KEYS = (
     "disabled_engines_social_media",
 )
 
+KNOWN_NON_UPSTREAM_ENGINE_NAMES = frozenset({
+    "apk_mirror",
+    "apple_app_store",
+    "google_play_apps",
+    "infospace",
+    "searchtoday",
+    "adobe stock",
+    "adobe stock video",
+    "adobe stock audio",
+    "cara",
+    "library of congress",
+    "brave news",
+})
+
 
 def parse_engine_names(values: Any) -> list[str]:
     """Normalize comma-separated strings and lists of engine names."""
@@ -47,12 +61,12 @@ def parse_trusted_proxies(values: Any) -> list[str]:
         if not candidate:
             continue
         try:
-            proxy_network = str(ipaddress.ip_network(candidate, strict=False))
+            proxy_network = str(ipaddress.ip_network(candidate, strict=True))
         except ValueError as error:
             raise ValueError(
-                f"Invalid trusted proxy {candidate!r}; use an IP address or CIDR network"
+                f"Invalid trusted proxy {candidate!r}; use a host IP or a network address with strict CIDR notation"
             ) from error
-        network = ipaddress.ip_network(candidate, strict=False)
+        network = ipaddress.ip_network(candidate, strict=True)
         if network.prefixlen == 0:
             raise ValueError(
                 f"Invalid trusted proxy {candidate!r}; prefix length 0 is too broad"
@@ -65,6 +79,8 @@ def parse_trusted_proxies(values: Any) -> list[str]:
 def generate_limiter_config(options: dict[str, Any]) -> str:
     """Build a botdetection override, leaving SearXNG's schema defaults intact."""
     proxies = parse_trusted_proxies(options.get("limiter_trusted_proxies", ""))
+    if not proxies:
+        return ""
     lines = ["[botdetection]", "trusted_proxies = ["]
     lines.extend(f"  {json.dumps(proxy)}," for proxy in proxies)
     lines.append("]")
@@ -132,6 +148,16 @@ def generate_settings(
         for key in DISABLED_ENGINE_KEYS
         for name in parse_engine_names(options.get(key, ""))
     ]
+    unknown_names = sorted({
+        name.lower()
+        for name in disabled_engine_names
+        if name.lower() in KNOWN_NON_UPSTREAM_ENGINE_NAMES
+    })
+    if unknown_names:
+        print(
+            "[searxng-app] WARNING: These disabled engine names are not in "
+            f"SearXNG upstream defaults: {', '.join(unknown_names)}"
+        )
     if disabled_engine_names:
         # Category fields take precedence over the legacy global engine options.
         print("[searxng-app] Using per-category disabled_engines configuration")
