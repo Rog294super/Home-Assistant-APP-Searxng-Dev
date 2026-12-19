@@ -9,10 +9,22 @@ All notable changes to this Home Assistant SearXNG App are documented here.
   web process.
 - Migrate the legacy MQTT engine cache without following symlinks and without
   later `chown` or `chmod` operations inside the monitor-owned state directory.
+- Protect the SearXNG virtual environment from modification by the web process
+  and execute root Python helpers with isolated mode and a restricted
+  environment.
+- Remove the recursive `chown` on the private Valkey data directory and use a
+  dedicated `/run/searxng-monitor/` location for monitor options.
+- Normalize and document line endings for shell, Python, YAML and Docker files.
 
 ### Changed
 - Update searxng/searxng image from 2026-11-23 to 2026-12-12 @[Rog294super](https://github.com/Rog294super)
-- Update valkey/valkey from 9.2.0 to 9.2.2 @[Dependabot](https://github.com/apps/dependabot) ([#7](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/13))
+- Update valkey/valkey from 9.2.0 to 9.2.2 @[Dependabot](https://github.com/apps/dependabot) ([#13](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/13)).
+- Update pyyaml from 6.0.4 to 6.0.5 @[Dependabot](https://github.com/apps/dependabot) ([#15](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/15))
+- Validate trusted proxy CIDR values strictly and preserve SearXNG limiter
+  defaults when no trusted proxies are configured.
+- Warn about known non-upstream engine names and correct the English and Dutch
+  UI labels and engine lists.
+- Add workflow concurrency and timeout limits for publish jobs.
 
 ## 1.4.1
 
