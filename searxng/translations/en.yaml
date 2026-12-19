@@ -32,7 +32,7 @@ configuration:
     description: Enable the authenticated metrics endpoint required by stats entities.
 
   enable_stats_entities:
-    name: Enable entity stats.
+    name: Enable Stats Entities
     description: Enable this for sensors with stats about the searxng app.
 
   enable_json_api:
@@ -80,8 +80,8 @@ configuration:
       google cse, mojeek, qwant, startpage, yahoo, seznam, naver, wikipedia,
       wikibooks, wikiquote, wikisource, wikispecies, wikiversity, wikivoyage,
       ayo, boardreader, crowdview, ddg definitions, duckduckgo web,
-      encyclosearch, fastbot, fireball, fynd, gabanza, gmx, infospace, mwmbl,
-      privacywall, resulthunter, searchtoday, tineye, tusksearch, vuhuv,
+      encyclosearch, fastbot, fireball, fynd, gabanza, gmx, mwmbl,
+      privacywall, resulthunter, tineye, tusksearch, vuhuv,
       wikidata, wolframalpha, yacy, yandex, yep, zapmeta, searchch, bpb,
       reloado, tagesschau, wikimini, abcnyheter, 360search, baidu, quark,
       sogou.
@@ -93,8 +93,8 @@ configuration:
       category. Valid names: devicons, flaticon, lucide, material icons,
       selfhst icons, uxwing, bing images, brave.images, google cse images,
       google images, mojeek images, qwant images, startpage images, 1x, 500px,
-      adobe stock, artic, artstation, cara, duckduckgo images, findfiles images,
-      findthatmeme, flickr, frinkiac, giphy, imgur, ipernity, library of congress,
+      artic, artstation, duckduckgo images, findfiles images,
+      findthatmeme, flickr, frinkiac, giphy, imgur, ipernity,
       magnific, openverse, pexels, picjumbo, pinterest, pixabay images,
       privacywall images, public domain image archive, resulthunter images,
       shopify stock, sogou images, stocksnap, tusksearch images, unsplash,
@@ -106,7 +106,7 @@ configuration:
     description: >
       Comma-separated SearXNG engine names to disable by default in the video
       category. Valid names: bing videos, brave.videos, google videos, qwant videos,
-      360search videos, adobe stock video, bilibili, bitchute, dailymotion,
+      360search videos, bilibili, bitchute, dailymotion,
       duckduckgo videos, findfiles videos, fireball videos, google play movies,
       media.ccc.de, odysee, peertube, pixabay videos, privacywall videos, rumble,
       sepiasearch, tusksearch videos, vimeo, vuhuv videos, wikicommons.videos,
@@ -117,7 +117,7 @@ configuration:
     name: Disabled engines - News
     description: >
       Comma-separated SearXNG engine names to disable by default in the news
-      category. Valid names: google news, bing news, brave news, duckduckgo news,
+      category. Valid names: google news, bing news, duckduckgo news,
       mojeek news, naver news, qwant news, startpage news, sogou wechat,
       wikinews, wikimedia, reuters, tagesschau, ansa, il post, fireball news,
       tusksearch news, wikimedia.
@@ -132,7 +132,7 @@ configuration:
     name: Disabled engines - Music
     description: >
       Comma-separated SearXNG engine names to disable by default in the music
-      category. Valid names: genius, radio browser, adobe stock audio, bandcamp,
+      category. Valid names: genius, radio browser, bandcamp,
       deezer, findfiles music, mixcloud, soundcloud, wikicommons.audio,
       yandex music, youtube.
 
@@ -161,8 +161,7 @@ configuration:
     name: Disabled engines - Files
     description: >
       Comma-separated SearXNG engine names to disable by default in the files
-      category. Valid names: apk_mirror, apple_app_store, fdroid,
-      google_play_apps.
+      category. Valid names: fdroid.
 
   disabled_engines_social_media:
     name: Disabled engines - Social media
