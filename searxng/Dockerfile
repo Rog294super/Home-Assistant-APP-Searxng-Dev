@@ -35,7 +35,8 @@ LABEL io.hass.version="${BUILD_VERSION}" \
 COPY requirements.txt /tmp/searxng-requirements.txt
 RUN /usr/local/searxng/.venv/bin/python -m ensurepip --upgrade && \
     /usr/local/searxng/.venv/bin/python -m pip install --require-hashes --no-cache-dir -r /tmp/searxng-requirements.txt && \
-    rm /tmp/searxng-requirements.txt
+    rm /tmp/searxng-requirements.txt && \
+    chown -R root:root /usr/local/searxng/.venv
 
 COPY run.sh /run.sh
 COPY monitor.py /monitor.py
