@@ -1,5 +1,5 @@
 #!/bin/sh
-set -e
+set -eu
 umask 077
 
 # The image ships its own venv with python + PyYAML (SearXNG needs both to
@@ -25,10 +25,10 @@ fi
 
 # Keep the runtime port aligned with the app's web UI and watchdog metadata.
 PORT=18080
-ENABLE_MQTT_DISCOVERY=$("$PYTHON" -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_mqtt_discovery', True))).lower())")
-ENABLE_STATS_ENTITIES=$("$PYTHON" -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_stats_entities', True))).lower())")
-ENABLE_METRICS=$("$PYTHON" -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_metrics', True))).lower())")
-ENABLE_RATE_LIMITER=$("$PYTHON" -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_rate_limiter', False))).lower())")
+ENABLE_MQTT_DISCOVERY=$("$PYTHON" -I -S -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_mqtt_discovery', True))).lower())")
+ENABLE_STATS_ENTITIES=$("$PYTHON" -I -S -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_stats_entities', True))).lower())")
+ENABLE_METRICS=$("$PYTHON" -I -S -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_metrics', True))).lower())")
+ENABLE_RATE_LIMITER=$("$PYTHON" -I -S -c "import json; print(str(bool(json.load(open('$OPTIONS_FILE')).get('enable_rate_limiter', False))).lower())")
 VALKEY_DATA_DIR="/data/searxng-valkey"
 VALKEY_SOCKET="$VALKEY_DATA_DIR/valkey.sock"
 VALKEY_PID=""
@@ -111,8 +111,8 @@ if [ ! -x "$GRANIAN" ]; then
     GRANIAN="granian"
 fi
 
-SEARXNG_UID=$( "$PYTHON" -c 'import pwd; print(pwd.getpwnam("searxng").pw_uid)' )
-SEARXNG_GID=$( "$PYTHON" -c 'import pwd; print(pwd.getpwnam("searxng").pw_gid)' )
+SEARXNG_UID=$( "$PYTHON" -I -S -c 'import pwd; print(pwd.getpwnam("searxng").pw_uid)' )
+SEARXNG_GID=$( "$PYTHON" -I -S -c 'import pwd; print(pwd.getpwnam("searxng").pw_gid)' )
 if [ -z "$SEARXNG_UID" ] || [ -z "$SEARXNG_GID" ]; then
     echo "[searxng-app] ERROR: Could not resolve the searxng user"
     exit 1
@@ -133,7 +133,12 @@ echo "[searxng-app] Starting SearXNG on port $PORT via Granian"
 # Start a child process as the dedicated SearXNG UID and remove the Supervisor token.
 run_as_searxng() {
     # Drop supplementary groups, primary group, and uid before execing the server.
-    SUPERVISOR_TOKEN='' "$PYTHON" -c \
+    env -i \
+        PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+        HOME="/tmp" \
+        LANG="C.UTF-8" \
+        SEARXNG_SETTINGS_PATH="$SETTINGS_FILE" \
+        "$PYTHON" -I -S -c \
         'import os, sys; uid=int(sys.argv[1]); gid=int(sys.argv[2]); os.setgroups([gid]); os.setgid(gid); os.setuid(uid); os.execv(sys.argv[3], sys.argv[3:])' \
         "$SEARXNG_UID" "$SEARXNG_GID" \
         "$@"
@@ -141,7 +146,15 @@ run_as_searxng() {
 
 # Start a child process under a separate monitor UID and provide it with the Supervisor token.
 run_monitor_as_monitor() {
-    SUPERVISOR_TOKEN="$SUPERVISOR_TOKEN" "$PYTHON" -c \
+    env -i \
+        PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+        HOME="/tmp" \
+        LANG="C.UTF-8" \
+        SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN:-}" \
+        OPTIONS_FILE="$MONITOR_OPTIONS_FILE" \
+        SEARXNG_MONITOR_STATE_PATH="$MONITOR_STATE_FILE" \
+        SEARXNG_SETTINGS_PATH="$SETTINGS_FILE" \
+        "$PYTHON" -I -S -c \
         'import os, sys; uid=int(sys.argv[1]); gid=int(sys.argv[2]); os.setgroups([gid]); os.setgid(gid); os.setuid(uid); os.execv(sys.argv[3], sys.argv[3:])' \
         "$MONITOR_UID" "$MONITOR_GID" \
         "$@"
@@ -150,7 +163,7 @@ run_monitor_as_monitor() {
 # Wait until the private Valkey Unix socket responds to a ping.
 wait_for_valkey() {
     # Probe through the same private socket SearXNG will use; never open TCP.
-    "$PYTHON" -c 'import sys, time, valkey
+    "$PYTHON" -I -c 'import sys, time, valkey
 client = valkey.Valkey.from_url("unix://" + sys.argv[1] + "?db=0", socket_connect_timeout=1, socket_timeout=1)
 for _ in range(30):
     try:
@@ -168,7 +181,7 @@ start_valkey() {
     # app's own data directory and is never exposed as a host TCP port.
     echo "[searxng-app] Starting private Valkey for the rate limiter"
     mkdir -p "$VALKEY_DATA_DIR"
-    chown -R "$SEARXNG_UID:$SEARXNG_GID" "$VALKEY_DATA_DIR"
+    chown "$SEARXNG_UID:$SEARXNG_GID" "$VALKEY_DATA_DIR"
     chmod 700 "$VALKEY_DATA_DIR"
     run_as_searxng /valkey-server.sh \
         --port 0 \
@@ -213,8 +226,11 @@ MONITOR_PID=""
 if [ "$ENABLE_STATS_ENTITIES" = "true" ] && [ "$ENABLE_METRICS" = "true" ] && \
     [ "$ENABLE_MQTT_DISCOVERY" = "true" ] && \
     { command -v python3 >/dev/null 2>&1 || command -v "$PYTHON" >/dev/null 2>&1; }; then
-    MONITOR_OPTIONS_FILE="/tmp/searxng-monitor-options.json"
-    "$PYTHON" -c \
+    MONITOR_OPTIONS_FILE="/run/searxng-monitor/options.json"
+    mkdir -p /run/searxng-monitor
+    chown "$MONITOR_UID:$MONITOR_GID" /run/searxng-monitor
+    chmod 700 /run/searxng-monitor
+    "$PYTHON" -I -S -c \
         'import sys; sys.path.insert(0, "/"); from monitor import write_monitor_options; write_monitor_options(sys.argv[1], sys.argv[2])' \
         "$OPTIONS_FILE" "$MONITOR_OPTIONS_FILE"
     chown "$MONITOR_UID:$MONITOR_GID" "$MONITOR_OPTIONS_FILE"
