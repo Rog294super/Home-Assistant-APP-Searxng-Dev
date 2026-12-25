@@ -28,5 +28,4 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
-searxng.zip
-Searxng.zip
+*.zip
