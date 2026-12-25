@@ -1,9 +1,13 @@
 import unittest
+from pathlib import Path
+import importlib.util
 
-try:
-    from searxng.validate_base_url import validate_base_url
-except ModuleNotFoundError:  # pragma: no cover - the test is meant to fail until the helper exists
-    validate_base_url = None
+module_path = Path(__file__).with_name("validate_base_url.py")
+module_spec = importlib.util.spec_from_file_location("validate_base_url_test", module_path)
+module = importlib.util.module_from_spec(module_spec)
+module_spec.loader.exec_module(module)
+validate_base_url = module.validate_base_url
+
 
 
 class TestValidateBaseUrl(unittest.TestCase):
