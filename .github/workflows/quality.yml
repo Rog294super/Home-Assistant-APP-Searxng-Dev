@@ -193,7 +193,7 @@ jobs:
             --entrypoint /bin/sh \
             local/searxng:ci-amd64 -c \
             '/usr/local/searxng/.venv/bin/python -m pip install pip-audit==2.10.1 && \
-             /usr/local/searxng/.venv/bin/pip-audit --strict --disable-pip'
+             /usr/local/searxng/.venv/bin/pip-audit --strict'
 
       - name: Build Home Assistant app image for aarch64
         env:
