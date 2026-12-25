@@ -12,6 +12,14 @@ A Home Assistant OS app that runs the official [**SearXNG**](https://github.com/
 
 This app is designed to provide a lightweight, easy-to-maintain integration for Home Assistant users without modifying the core SearXNG application.
 
+## Licenses
+
+The integration and scripts in this repository are available under the
+MIT License. The distributed container also includes
+[SearXNG](https://github.com/searxng/searxng), which is licensed under the
+GNU Affero General Public License v3.0 (AGPL-3.0-only). AGPL obligations apply
+to SearXNG distributions.
+
 ## Features
 
 * Based on the official SearXNG Docker image and published as a Home Assistant app image.
