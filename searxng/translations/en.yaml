@@ -48,7 +48,7 @@ configuration:
     description: Allow search results to be requested in RSS format.
 
   enable_rate_limiter:
-    name: Enable Rate limiter
+    name: Enable Rate Limiter
     description: Enables the rate limiter and starts a private Valkey service.
 
   limiter_trusted_proxies:
@@ -119,8 +119,8 @@ configuration:
       Comma-separated SearXNG engine names to disable by default in the news
       category. Valid names: google news, bing news, duckduckgo news,
       mojeek news, naver news, qwant news, startpage news, sogou wechat,
-      wikinews, wikimedia, reuters, tagesschau, ansa, il post, fireball news,
-      tusksearch news, wikimedia.
+      wikinews, reuters, tagesschau, ansa, il post, fireball news,
+      tusksearch news.
 
   disabled_engines_maps:
     name: Disabled engines - Maps

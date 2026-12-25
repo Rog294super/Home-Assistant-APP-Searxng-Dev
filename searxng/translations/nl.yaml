@@ -113,8 +113,8 @@ configuration:
     description: >
       Komma-gescheiden SearXNG-engine-namen die standaard uitgeschakeld worden
       in de nieuwscategorie. Geldige namen: google news, bing news, duckduckgo news,
-      mojeek news, naver news, qwant news, startpage news, sogou wechat, wikinews, wikimedia, reuters, 
-      tagesschau, ansa, il post, fireball news, tusksearch news, wikimedia.
+      mojeek news, naver news, qwant news, startpage news, sogou wechat, wikinews, reuters,
+      tagesschau, ansa, il post, fireball news, tusksearch news.
 
   disabled_engines_maps:
     name: Uitgeschakelde zoekmachines - Kaarten
