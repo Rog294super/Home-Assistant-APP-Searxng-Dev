@@ -9,6 +9,8 @@ from typing import Any
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from validate_base_url import validate_base_url
 
 DISABLED_ENGINE_KEYS = (
