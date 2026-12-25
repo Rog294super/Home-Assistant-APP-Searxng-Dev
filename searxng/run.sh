@@ -84,7 +84,7 @@ chmod 600 "$SECRET_FILE"
 # MQTT service credentials, which the monitor retrieves directly.
 
 SECRET_KEY="$SECRET_KEY" METRICS_SECRET="$(cat "$METRICS_SECRET_FILE")" \
-    "$PYTHON" /generate_settings.py "$OPTIONS_FILE" "$SETTINGS_FILE"
+    "$PYTHON" -I /generate_settings.py "$OPTIONS_FILE" "$SETTINGS_FILE"
 chmod 600 "$SETTINGS_FILE"
 chown searxng:searxng "$SETTINGS_FILE"
 chmod 600 "$LIMITER_SETTINGS_FILE"
@@ -138,6 +138,11 @@ run_as_searxng() {
         HOME="/tmp" \
         LANG="C.UTF-8" \
         SEARXNG_SETTINGS_PATH="$SETTINGS_FILE" \
+        GRANIAN_BLOCKING_THREADS="4" \
+        GRANIAN_WORKERS_KILL_TIMEOUT="30s" \
+        GRANIAN_BLOCKING_THREADS_IDLE_TIMEOUT="5m" \
+        GRANIAN_WEBSOCKETS="false" \
+        GRANIAN_PROCESS_NAME="granian" \
         "$PYTHON" -I -S -c \
         'import os, sys; uid=int(sys.argv[1]); gid=int(sys.argv[2]); os.setgroups([gid]); os.setgid(gid); os.setuid(uid); os.execv(sys.argv[3], sys.argv[3:])' \
         "$SEARXNG_UID" "$SEARXNG_GID" \
@@ -245,7 +250,7 @@ if [ "$ENABLE_STATS_ENTITIES" = "true" ] && [ "$ENABLE_METRICS" = "true" ] && \
     if [ -L /data/searxng_mqtt_engines.json ]; then
         echo "[searxng-app] WARNING: Ignoring symlinked legacy MQTT engine state"
     elif [ -f /data/searxng_mqtt_engines.json ] && [ ! -e "$MONITOR_STATE_FILE" ]; then
-        "$PYTHON" -c \
+        "$PYTHON" -I -S -c \
             'import sys; sys.path.insert(0, "/"); from monitor import migrate_monitor_state; migrate_monitor_state(sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))' \
             /data/searxng_mqtt_engines.json "$MONITOR_STATE_FILE" \
             "$MONITOR_UID" "$MONITOR_GID"
