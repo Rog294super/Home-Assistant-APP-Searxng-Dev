@@ -141,7 +141,6 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: read
-      id-token: write
       packages: write
     steps:
       - name: Check out repository
@@ -170,7 +169,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write
       packages: write
     steps:
       - name: Publish manifest

@@ -11,6 +11,9 @@ permissions:
   contents: read
   packages: read
 
+env:
+  CI_TEST_PYTHON_VERSION: '3.14'
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -96,7 +99,14 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14'
+          python-version: ${{ env.CI_TEST_PYTHON_VERSION }}
+          check-latest: true
+
+      - name: Record pinned CI Python version
+        shell: bash
+        run: |
+          echo "CI_PYTHON_VERSION=$(python -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')" >> "$GITHUB_ENV"
+          python --version
 
       - name: Install pinned test dependencies
         run: >-
@@ -160,6 +170,30 @@ jobs:
           docker run --rm --platform linux/amd64
           --entrypoint /usr/local/searxng/.venv/bin/python
           local/searxng:ci-amd64 -c "import valkey, yaml, paho.mqtt.client"
+
+      - name: Record image Python version
+        run: >-
+          docker run --rm --platform linux/amd64
+          --entrypoint /usr/local/searxng/.venv/bin/python
+          local/searxng:ci-amd64
+          -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+          | tee /tmp/searxng-image-python.txt
+
+      - name: Assert test Python version label
+        shell: bash
+        run: |
+          test_python=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.test.python.version" }}' local/searxng:ci-amd64)
+          test "$test_python" = "$CI_TEST_PYTHON_VERSION"
+          echo "CI test Python: $CI_TEST_PYTHON_VERSION"
+          echo "Image test-Python label: $test_python"
+
+      - name: Scan amd64 image dependencies with pip-audit
+        run: |
+          docker run --rm --platform linux/amd64 \
+            --entrypoint /bin/sh \
+            local/searxng:ci-amd64 -c \
+            '/usr/local/searxng/.venv/bin/python -m pip install pip-audit==2.10.1 && \
+             /usr/local/searxng/.venv/bin/pip-audit --strict'
 
       - name: Build Home Assistant app image for aarch64
         env:

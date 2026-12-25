@@ -29,6 +29,10 @@ All notable changes to this Home Assistant SearXNG App are documented here.
 - Warn about known non-upstream engine names and correct the English and Dutch
   UI labels and engine lists.
 - Add workflow concurrency and timeout limits for publish jobs.
+- Scan amd64 image dependencies with `pip-audit`, remove unnecessary publish
+  OIDC permissions, and record the CI and image Python versions.
+- Add licensing information for this MIT project and the AGPL-3.0-only
+  SearXNG component.
 
 ## 1.4.1
 
