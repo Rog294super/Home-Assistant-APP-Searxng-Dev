@@ -36,6 +36,7 @@ KNOWN_NON_UPSTREAM_ENGINE_NAMES = frozenset({
     "cara",
     "library of congress",
     "brave news",
+    "wikimedia",
 })
 
 
@@ -211,9 +212,13 @@ def write_settings(
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit("Usage: generate_settings.py OPTIONS_FILE SETTINGS_FILE")
-    write_settings(
-        sys.argv[1],
-        sys.argv[2],
-        os.environ["SECRET_KEY"],
-        os.environ["METRICS_SECRET"],
-    )
+    try:
+        write_settings(
+            sys.argv[1],
+            sys.argv[2],
+            os.environ["SECRET_KEY"],
+            os.environ["METRICS_SECRET"],
+        )
+    except ValueError as error:
+        print(f"[searxng-app] ERROR: {error}", file=sys.stderr)
+        raise SystemExit(1) from None
