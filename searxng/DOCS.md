@@ -15,7 +15,7 @@ This app installs SearXNG as a self-hosted search engine for Home Assistant OS o
 1. Add this repository URL to your Home Assistant app store:
    `https://github.com/Rog294super/Home-Assistant-APP-Searxng`
 2. Open Home Assistant and go to **Settings → apps → app Store**.
-3. Use **Check for updates**, then look for **SearXNG** under **Local apps**.
+3. Use **Check for updates**, then look for **SearXNG** under **Custom repositories**.
 4. Install the app, configure its options, and then click **Start**.
 5. Open the **Log** tab to confirm that the generated `settings.yml` was created correctly.
 
@@ -126,6 +126,9 @@ the app keeps SearXNG running and skips the statistics monitor until metrics
 are enabled again. The app stores
 the metrics password separately from SearXNG's `server.secret_key`; it is
 generated automatically and is not shown in the app configuration.
+The `/data` directory contains persistent secrets and generated state. It is
+included in normal Home Assistant app backups, so protect backup storage as
+you would protect the app host and stored credentials.
 
 Metrics can be disabled with **Enable metrics endpoint** even when stats
 entities remain enabled. Those entities will not update until metrics are

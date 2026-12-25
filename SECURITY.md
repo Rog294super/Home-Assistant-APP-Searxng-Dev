@@ -19,8 +19,6 @@ Please do not report security vulnerabilities through public GitHub issues, disc
 Instead, report them privately through GitHub's private vulnerability reporting: 
 [Report a vulnerability](https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev/security/advisories/new)
 
-If for any reason you are unable to use GitHub's private vulnerability reporting, you may also reach out to the maintainer by email at rog294super@gmail.com.
-
 When reporting, please include as much of the following as possible:
 
 - A clear description of the vulnerability and its potential impact.

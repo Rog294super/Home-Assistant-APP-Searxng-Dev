@@ -34,7 +34,7 @@ configuration:
     description: Schakel het beveiligde metrics-eindpunt in dat statistiekentiteiten nodig hebben.
 
   enable_stats_entities:
-    name: inschakelen statistieken entiteit.
+    name: Statistiekenentiteiten inschakelen
     description: Schakel dit in voor sensors met statistieken over de searxng app.
 
   enable_json_api:
@@ -81,7 +81,7 @@ configuration:
       mozhi, mymemory translated, bing, brave, duckduckgo, google, google cse, mojeek, qwant, startpage, yahoo, 
       seznam, naver, wikipedia, wikibooks, wikiquote, wikisource, wikispecies, wikiversity, wikivoyage, ayo, 
       boardreader, crowdview, ddg definitions, duckduckgo web, encyclosearch, fastbot, fireball, fynd, gabanza, 
-      gmx, infospace, mwmbl, privacywall, resulthunter, searchtoday, tineye, tusksearch, vuhuv, wikidata, 
+      gmx, mwmbl, privacywall, resulthunter, tineye, tusksearch, vuhuv, wikidata,
       wolframalpha, yacy, yandex, yep, zapmeta, searchch, bpb, reloado, tagesschau, wikimini, abcnyheter, 
       360search, baidu, quark, sogou.
 
@@ -91,8 +91,8 @@ configuration:
       Komma-gescheiden SearXNG-engine-namen die standaard uitgeschakeld worden
       in de afbeeldingscategorie. Geldige namen: devicons, flaticon, lucide, material icons, selfhst icons, 
       uxwing, bing images, brave.images, google cse images, google images, mojeek images, qwant images, 
-      startpage images, 1x, 500px, adobe stock, artic, artstation, cara, duckduckgo images, 
-      findfiles images, findthatmeme, flickr, frinkiac, giphy, imgur, ipernity, library of congress, 
+      startpage images, 1x, 500px, artic, artstation, duckduckgo images,
+      findfiles images, findthatmeme, flickr, frinkiac, giphy, imgur, ipernity,
       magnific, openverse, pexels, picjumbo, pinterest, pixabay images, privacywall images, 
       public domain image archive, resulthunter images, shopify stock, sogou images, stocksnap, 
       tusksearch images, unsplash, vuhuv images, wikicommons.images, yacy images, yandex images, naver images, 
@@ -103,7 +103,7 @@ configuration:
     description: >
       Komma-gescheiden SearXNG-engine-namen die standaard uitgeschakeld worden
       in de videocategorie. Geldige namen: bing videos, brave.videos, google videos, qwant videos, 
-      360search videos, adobe stock video, bilibili, bitchute, dailymotion, duckduckgo videos, 
+      360search videos, bilibili, bitchute, dailymotion, duckduckgo videos,
       findfiles videos, fireball videos, google play movies, media.ccc.de, odysee, peertube, pixabay videos, 
       privacywall videos, rumble, sepiasearch, tusksearch videos, vimeo, vuhuv videos, wikicommons.videos, 
       youtube, mediathekviewweb, ina, niconico, naver videos, acfun, iqiyi, sogou videos.
@@ -112,9 +112,9 @@ configuration:
     name: Uitgeschakelde zoekmachines - Nieuws
     description: >
       Komma-gescheiden SearXNG-engine-namen die standaard uitgeschakeld worden
-      in de nieuwscategorie. Geldige namen: google news, bing news, brave news, duckduckgo news, 
-      mojeek news, naver news, qwant news, startpage news, sogou wechat, wikinews, wikimedia, reuters, 
-      tagesschau, ansa, il post, fireball news, tusksearch news, wikimedia.
+      in de nieuwscategorie. Geldige namen: google news, bing news, duckduckgo news,
+      mojeek news, naver news, qwant news, startpage news, sogou wechat, wikinews, reuters,
+      tagesschau, ansa, il post, fireball news, tusksearch news.
 
   disabled_engines_maps:
     name: Uitgeschakelde zoekmachines - Kaarten
@@ -126,7 +126,7 @@ configuration:
     name: Uitgeschakelde zoekmachines - Muziek
     description: >
       Komma-gescheiden SearXNG-engine-namen die standaard uitgeschakeld worden
-      in de muziekkategorie. Geldige namen: genius, radio browser, adobe stock audio, bandcamp, deezer, 
+      in de muziekkategorie. Geldige namen: genius, radio browser, bandcamp, deezer,
       findfiles music, mixcloud, soundcloud, wikicommons.audio, yandex music, youtube.
 
   disabled_engines_it:
@@ -151,7 +151,7 @@ configuration:
     name: Uitgeschakelde zoekmachines - Bestanden
     description: >
       Komma-gescheiden SearXNG-engine-namen die standaard uitgeschakeld worden
-      in de bestanden-categorie. Geldige namen: apk_mirror, apple_app_store, fdroid, google_play_apps.
+      in de bestanden-categorie. Geldige namen: fdroid.
 
   disabled_engines_social_media:
     name: Uitgeschakelde zoekmachines - Sociale media
