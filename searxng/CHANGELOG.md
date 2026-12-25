@@ -21,7 +21,9 @@ All notable changes to this Home Assistant SearXNG App are documented here.
 - Update valkey/valkey from 9.2.0 to 9.2.2 @[Dependabot](https://github.com/apps/dependabot) ([#13](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/13)).
 - Update pyyaml from 6.0.4 to 6.0.5 @[Dependabot](https://github.com/apps/dependabot) ([#15](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/15))
 - Validate trusted proxy CIDR values strictly and preserve SearXNG limiter
-  defaults when no trusted proxies are configured.
+  defaults when no trusted proxies are configured. Existing host bits in
+  CIDR values such as `10.0.0.7/24` are now rejected instead of silently
+  normalized; use `10.0.0.0/24` or `/32` for a single proxy.
 - Warn about known non-upstream engine names and correct the English and Dutch
   UI labels and engine lists.
 - Add workflow concurrency and timeout limits for publish jobs.
