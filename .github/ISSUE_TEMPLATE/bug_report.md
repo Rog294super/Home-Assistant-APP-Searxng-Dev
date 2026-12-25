@@ -24,12 +24,20 @@ A clear and concise description of what you expected to happen.
 **Screenshots**
 If applicable, add screenshots to help explain your problem.
 
-**Desktop (please complete the following information):**
- - OS: [e.g. HAOS  
-- Core 2026.11.3
-- Supervisor 2026.11.0
-- Operating System 18.4]
- - Version APP [1.4.X]
+**Environment (please complete the following information):**
+- HAOS version:
+- Core version:
+- Supervisor version:
+- SearXNG app version:
+- Architecture: [amd64/aarch64]
+
+**Log**
+Paste relevant app logs below. Before posting, remove or redact secrets,
+tokens, passwords, private URLs and personal data.
+
+```text
+
+```
 
 **Additional context**
 Add any other context about the problem here.
