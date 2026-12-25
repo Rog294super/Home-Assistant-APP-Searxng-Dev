@@ -30,7 +30,9 @@ ARG BUILD_VERSION
 LABEL io.hass.version="${BUILD_VERSION}" \
     io.hass.type="app" \
     io.hass.arch="${BUILD_ARCH}" \
-    org.opencontainers.image.source="https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev"
+    org.opencontainers.image.source="https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev" \
+    org.opencontainers.image.licenses="MIT AND AGPL-3.0-only" \
+    org.opencontainers.image.test.python.version="3.14"
 
 COPY requirements.txt /tmp/searxng-requirements.txt
 RUN /usr/local/searxng/.venv/bin/python -m ensurepip --upgrade && \
