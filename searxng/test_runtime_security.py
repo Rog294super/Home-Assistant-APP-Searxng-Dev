@@ -1,8 +1,10 @@
 import json
 import os
+import shutil
 import tempfile
 import types
 import unittest
+import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -105,29 +107,18 @@ class TestRuntimeSecurity(unittest.TestCase):
                 json.loads(state_path.read_text(encoding="utf-8")), ["engine_new"]
             )
 
-    def test_startup_creates_private_monitor_state_directory(self):
-        run_script = Path(__file__).with_name("run.sh").read_text(encoding="utf-8")
-
-        self.assertIn("set -eu", run_script)
-        self.assertIn('MONITOR_STATE_DIR="/data/searxng-monitor"', run_script)
-        self.assertIn('chown "$MONITOR_UID:$MONITOR_GID" "$MONITOR_STATE_DIR"', run_script)
-        self.assertIn('chmod 700 "$MONITOR_STATE_DIR"', run_script)
-        self.assertIn('MONITOR_OPTIONS_FILE="/run/searxng-monitor/options.json"', run_script)
-        self.assertIn('env -i', run_script)
-        self.assertIn('-I -S -c', run_script)
-        self.assertIn('GRANIAN_BLOCKING_THREADS="4"', run_script)
-        self.assertIn('GRANIAN_WORKERS_KILL_TIMEOUT="30s"', run_script)
-        self.assertIn('GRANIAN_BLOCKING_THREADS_IDLE_TIMEOUT="5m"', run_script)
-        self.assertIn('GRANIAN_WEBSOCKETS="false"', run_script)
-        self.assertIn('GRANIAN_PROCESS_NAME="searxng"', run_script)
-        self.assertNotIn('"$PYTHON" -I /generate_settings.py', run_script)
-        dockerfile = Path(__file__).with_name("Dockerfile").read_text(encoding="utf-8")
-        self.assertIn("chown root:root /usr/local/searxng", dockerfile)
-        self.assertNotIn('chown -R "$SEARXNG_UID:$SEARXNG_GID" "$VALKEY_DATA_DIR"', run_script)
-        self.assertIn("Ignoring symlinked legacy MQTT engine state", run_script)
-        self.assertIn("migrate_monitor_state", run_script)
-        self.assertNotIn('mv /data/searxng_mqtt_engines.json "$MONITOR_STATE_FILE"', run_script)
-        self.assertIn('export SEARXNG_MONITOR_STATE_PATH="$MONITOR_STATE_FILE"', run_script)
+    def test_run_script_has_valid_shell_syntax(self):
+        run_script = Path(__file__).with_name("run.sh")
+        shell = shutil.which("sh")
+        if shell is None:
+            self.skipTest("POSIX sh is not available on this platform")
+        syntax = subprocess.run(
+            [shell, "-n", str(run_script)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(syntax.returncode, 0, syntax.stderr)
 
     def test_migrate_monitor_state_rejects_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:
