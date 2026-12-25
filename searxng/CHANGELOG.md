@@ -10,8 +10,10 @@ All notable changes to this Home Assistant SearXNG App are documented here.
 - Migrate the legacy MQTT engine cache without following symlinks and without
   later `chown` or `chmod` operations inside the monitor-owned state directory.
 - Protect the SearXNG virtual environment from modification by the web process
-  and execute root Python helpers with isolated mode and a restricted
-  environment.
+  and execute root Python helpers with isolated mode or a restricted
+  environment where required.
+- Restore settings generation compatibility by removing isolated mode from the
+  settings helper and explicitly retaining the script directory in `sys.path`.
 - Remove the recursive `chown` on the private Valkey data directory and use a
   dedicated `/run/searxng-monitor/` location for monitor options.
 - Normalize and document line endings for shell, Python, YAML and Docker files.
