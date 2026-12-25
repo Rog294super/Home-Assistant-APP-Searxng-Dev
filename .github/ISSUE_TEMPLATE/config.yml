@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev/security/advisories/new
+    about: Please do not disclose security issues through public GitHub issues.
