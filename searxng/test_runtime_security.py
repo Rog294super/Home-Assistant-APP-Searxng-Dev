@@ -119,6 +119,8 @@ class TestRuntimeSecurity(unittest.TestCase):
         self.assertIn('GRANIAN_WORKERS_KILL_TIMEOUT="30s"', run_script)
         self.assertIn('GRANIAN_BLOCKING_THREADS_IDLE_TIMEOUT="5m"', run_script)
         self.assertIn('GRANIAN_WEBSOCKETS="false"', run_script)
+        self.assertIn('GRANIAN_PROCESS_NAME="searxng"', run_script)
+        self.assertNotIn('"$PYTHON" -I /generate_settings.py', run_script)
         dockerfile = Path(__file__).with_name("Dockerfile").read_text(encoding="utf-8")
         self.assertIn("chown root:root /usr/local/searxng", dockerfile)
         self.assertNotIn('chown -R "$SEARXNG_UID:$SEARXNG_GID" "$VALKEY_DATA_DIR"', run_script)

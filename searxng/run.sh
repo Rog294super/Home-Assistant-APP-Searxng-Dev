@@ -84,7 +84,7 @@ chmod 600 "$SECRET_FILE"
 # MQTT service credentials, which the monitor retrieves directly.
 
 SECRET_KEY="$SECRET_KEY" METRICS_SECRET="$(cat "$METRICS_SECRET_FILE")" \
-    "$PYTHON" -I /generate_settings.py "$OPTIONS_FILE" "$SETTINGS_FILE"
+    "$PYTHON" /generate_settings.py "$OPTIONS_FILE" "$SETTINGS_FILE"
 chmod 600 "$SETTINGS_FILE"
 chown searxng:searxng "$SETTINGS_FILE"
 chmod 600 "$LIMITER_SETTINGS_FILE"
@@ -142,7 +142,7 @@ run_as_searxng() {
         GRANIAN_WORKERS_KILL_TIMEOUT="30s" \
         GRANIAN_BLOCKING_THREADS_IDLE_TIMEOUT="5m" \
         GRANIAN_WEBSOCKETS="false" \
-        GRANIAN_PROCESS_NAME="granian" \
+        GRANIAN_PROCESS_NAME="searxng" \
         "$PYTHON" -I -S -c \
         'import os, sys; uid=int(sys.argv[1]); gid=int(sys.argv[2]); os.setgroups([gid]); os.setgid(gid); os.setuid(uid); os.execv(sys.argv[3], sys.argv[3:])' \
         "$SEARXNG_UID" "$SEARXNG_GID" \

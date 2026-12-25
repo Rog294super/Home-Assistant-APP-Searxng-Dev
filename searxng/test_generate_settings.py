@@ -1,9 +1,12 @@
 import unittest
 import json
 import io
+import os
 import re
 import tempfile
 import tomllib
+import subprocess
+import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -13,6 +16,35 @@ from generate_settings import generate_settings, write_settings
 
 
 class TestGenerateSettings(unittest.TestCase):
+    def test_generate_settings_subprocess_runs_from_another_working_directory(self):
+        script_path = Path(__file__).with_name("generate_settings.py")
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            options_path = directory_path / "options.json"
+            settings_path = directory_path / "settings.yml"
+            options_path.write_text("{}", encoding="utf-8")
+
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    str(options_path),
+                    str(settings_path),
+                ],
+                cwd=directory,
+                env={
+                    **os.environ,
+                    "SECRET_KEY": "a" * 64,
+                    "METRICS_SECRET": "b" * 64,
+                },
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse("ModuleNotFoundError" in result.stderr)
+
     def test_app_config_disables_autocomplete_by_default_and_fixes_port(self):
         config = yaml.safe_load(
             Path(__file__).with_name("config.yaml").read_text(encoding="utf-8")
