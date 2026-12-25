@@ -209,6 +209,19 @@ class TestGenerateSettings(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "strict CIDR notation"):
                 write_settings(str(options_path), str(settings_path), "secret", "metrics")
 
+    def test_unknown_engine_names_are_warned(self):
+        output = io.StringIO()
+
+        with redirect_stdout(output):
+            generate_settings(
+                {"disabled_engines_general": "apk_mirror"},
+                "secret",
+                "metrics",
+            )
+
+        self.assertIn("apk_mirror", output.getvalue())
+        self.assertIn("not in SearXNG upstream defaults", output.getvalue())
+
     def test_rate_limiter_uses_internal_valkey_only_when_enabled(self):
         disabled = generate_settings({}, "secret", "metrics")
         enabled = generate_settings(
