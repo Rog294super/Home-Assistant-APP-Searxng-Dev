@@ -84,7 +84,7 @@ chmod 600 "$SECRET_FILE"
 # MQTT service credentials, which the monitor retrieves directly.
 
 SECRET_KEY="$SECRET_KEY" METRICS_SECRET="$(cat "$METRICS_SECRET_FILE")" \
-    "$PYTHON" /generate_settings.py "$OPTIONS_FILE" "$SETTINGS_FILE"
+    "$PYTHON" -I /generate_settings.py "$OPTIONS_FILE" "$SETTINGS_FILE"
 chmod 600 "$SETTINGS_FILE"
 chown searxng:searxng "$SETTINGS_FILE"
 chmod 600 "$LIMITER_SETTINGS_FILE"
