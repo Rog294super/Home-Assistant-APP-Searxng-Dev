@@ -20,7 +20,9 @@ All notable changes to this Home Assistant SearXNG App are documented here.
 
 ### Changed
 - Update searxng/searxng image from 2026-11-23 to 2026-12-12 @[Rog294super](https://github.com/Rog294super)
+- Update searxng/searxng image from 2026-12-12 to 2026-12-26 @[Rog294super](https://github.com/Rog294super)
 - Update valkey/valkey from 9.2.0 to 9.2.2 @[Dependabot](https://github.com/apps/dependabot) ([#13](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/13)).
+- Bump valkey/valkey from sha256:1789cb9 to sha256:4f4df43 @[Dependabot](https://github.com/apps/dependabot)
 - Update pyyaml from 6.0.4 to 6.0.5 @[Dependabot](https://github.com/apps/dependabot) ([#15](https://github.com/Rog294super/Home-Assistant-APP-Searxng/pull/15))
 - Validate trusted proxy CIDR values strictly and preserve SearXNG limiter
   defaults when no trusted proxies are configured. Existing host bits in
