@@ -157,6 +157,7 @@ jobs:
           image: ${{ matrix.image }}
           image-tags: |
             ${{ needs.plan.outputs.version }}
+            latest
           push: "true"
           skip-existing: ${{ needs.plan.outputs.version }}
           version: ${{ needs.plan.outputs.version }}
@@ -169,6 +170,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      id-token: write
       packages: write
     steps:
       - name: Publish manifest
@@ -179,5 +181,6 @@ jobs:
           image-name: searxng-dev
           image-tags: |
             ${{ needs.plan.outputs.version }}
+            latest
           registry-prefix: ghcr.io/rog294super
           skip-existing: ${{ needs.plan.outputs.version }}
