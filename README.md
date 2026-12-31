@@ -96,5 +96,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 [releases-shield]: https://img.shields.io/github/v/release/Rog294super/Home-Assistant-APP-Searxng-Dev.svg
 [project-stage-shield]: https://img.shields.io/badge/Project%20stage-Development-red.svg
 [license-shield]: https://img.shields.io/github/license/Rog294super/Home-Assistant-APP-Searxng-Dev.svg
-[maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
+[maintenance-shield]: https://img.shields.io/maintenance/yes/2027.svg
 [releases]: https://github.com/Rog294super/Home-Assistant-APP-Searxng-Dev/releases
